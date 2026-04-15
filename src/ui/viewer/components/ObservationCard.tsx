@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Observation } from '../types';
 import { formatDate } from '../utils/formatters';
 
@@ -30,16 +30,27 @@ function stripProjectRoot(filePath: string): string {
   return parts.length > 3 ? parts.slice(-3).join('/') : filePath;
 }
 
-export function ObservationCard({ observation }: ObservationCardProps) {
+export const ObservationCard = React.memo(function ObservationCard({ observation }: ObservationCardProps) {
   const [showFacts, setShowFacts] = useState(false);
   const [showNarrative, setShowNarrative] = useState(false);
   const date = formatDate(observation.created_at_epoch);
 
-  // Parse JSON fields
-  const facts = observation.facts ? JSON.parse(observation.facts) : [];
-  const concepts = observation.concepts ? JSON.parse(observation.concepts) : [];
-  const filesRead = observation.files_read ? JSON.parse(observation.files_read).map(stripProjectRoot) : [];
-  const filesModified = observation.files_modified ? JSON.parse(observation.files_modified).map(stripProjectRoot) : [];
+  // Parse JSON fields (memoized to prevent parsing on every re-render)
+  const facts = useMemo(() =>
+    observation.facts ? JSON.parse(observation.facts) : [],
+  [observation.facts]);
+
+  const concepts = useMemo(() =>
+    observation.concepts ? JSON.parse(observation.concepts) : [],
+  [observation.concepts]);
+
+  const filesRead = useMemo(() =>
+    observation.files_read ? JSON.parse(observation.files_read).map(stripProjectRoot) : [],
+  [observation.files_read]);
+
+  const filesModified = useMemo(() =>
+    observation.files_modified ? JSON.parse(observation.files_modified).map(stripProjectRoot) : [],
+  [observation.files_modified]);
 
   // Show facts toggle if there are facts, concepts, or files
   const hasFactsContent = facts.length > 0 || concepts.length > 0 || filesRead.length > 0 || filesModified.length > 0;
@@ -144,4 +155,4 @@ export function ObservationCard({ observation }: ObservationCardProps) {
       </div>
     </div>
   );
-}
+}, (prev, next) => prev.observation.id === next.observation.id);

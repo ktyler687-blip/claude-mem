@@ -6,7 +6,7 @@ interface SummaryCardProps {
   summary: Summary;
 }
 
-export function SummaryCard({ summary }: SummaryCardProps) {
+export const SummaryCard = React.memo(function SummaryCard({ summary }: SummaryCardProps) {
   const date = formatDate(summary.created_at_epoch);
 
   const sections = [
@@ -59,4 +59,4 @@ export function SummaryCard({ summary }: SummaryCardProps) {
       </footer>
     </article>
   );
-}
+}, (prev, next) => prev.summary.id === next.summary.id);
