@@ -6,7 +6,7 @@ interface PromptCardProps {
   prompt: UserPrompt;
 }
 
-export function PromptCard({ prompt }: PromptCardProps) {
+export const PromptCard = React.memo(function PromptCard({ prompt }: PromptCardProps) {
   const date = formatDate(prompt.created_at_epoch);
 
   return (
@@ -25,4 +25,4 @@ export function PromptCard({ prompt }: PromptCardProps) {
       </div>
     </div>
   );
-}
+}, (prev, next) => prev.prompt.id === next.prompt.id);
