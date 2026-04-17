@@ -1,6 +1,7 @@
-import { existsSync, statSync, watch as fsWatch, createReadStream } from 'fs';
+import { watch as fsWatch, createReadStream } from 'fs';
+import { stat } from 'fs/promises';
 import { basename, join } from 'path';
-import { globSync } from 'glob';
+import { glob } from 'glob';
 import { logger } from '../../utils/logger.js';
 import { expandHomePath } from './config.js';
 import { loadWatchState, saveWatchState, type TranscriptWatchState } from './state.js';
@@ -10,6 +11,15 @@ import { TranscriptEventProcessor } from './processor.js';
 interface TailState {
   offset: number;
   partial: string;
+}
+
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 class FileTailer {
@@ -38,11 +48,10 @@ class FileTailer {
   }
 
   private async readNewData(): Promise<void> {
-    if (!existsSync(this.filePath)) return;
-
     let size = 0;
     try {
-      size = statSync(this.filePath).size;
+      const stats = await stat(this.filePath);
+      size = stats.size;
     } catch {
       return;
     }
@@ -82,14 +91,14 @@ class FileTailer {
 export class TranscriptWatcher {
   private processor = new TranscriptEventProcessor();
   private tailers = new Map<string, FileTailer>();
-  private state: TranscriptWatchState;
+  private state: TranscriptWatchState = { offsets: {} };
   private rescanTimers: Array<NodeJS.Timeout> = [];
 
   constructor(private config: TranscriptWatchConfig, private statePath: string) {
-    this.state = loadWatchState(statePath);
   }
 
   async start(): Promise<void> {
+    this.state = await loadWatchState(this.statePath);
     for (const watch of this.config.watches) {
       await this.setupWatch(watch);
     }
@@ -114,7 +123,7 @@ export class TranscriptWatcher {
     }
 
     const resolvedPath = expandHomePath(watch.path);
-    const files = this.resolveWatchFiles(resolvedPath);
+    const files = await this.resolveWatchFiles(resolvedPath);
 
     for (const filePath of files) {
       await this.addTailer(filePath, watch, schema);
@@ -122,7 +131,7 @@ export class TranscriptWatcher {
 
     const rescanIntervalMs = watch.rescanIntervalMs ?? 5000;
     const timer = setInterval(async () => {
-      const newFiles = this.resolveWatchFiles(resolvedPath);
+      const newFiles = await this.resolveWatchFiles(resolvedPath);
       for (const filePath of newFiles) {
         if (!this.tailers.has(filePath)) {
           await this.addTailer(filePath, watch, schema);
@@ -139,17 +148,17 @@ export class TranscriptWatcher {
     return watch.schema;
   }
 
-  private resolveWatchFiles(inputPath: string): string[] {
+  private async resolveWatchFiles(inputPath: string): Promise<string[]> {
     if (this.hasGlob(inputPath)) {
-      return globSync(inputPath, { nodir: true, absolute: true });
+      return glob(inputPath, { nodir: true, absolute: true });
     }
 
-    if (existsSync(inputPath)) {
+    if (await fileExists(inputPath)) {
       try {
-        const stat = statSync(inputPath);
-        if (stat.isDirectory()) {
+        const stats = await stat(inputPath);
+        if (stats.isDirectory()) {
           const pattern = join(inputPath, '**', '*.jsonl');
-          return globSync(pattern, { nodir: true, absolute: true });
+          return glob(pattern, { nodir: true, absolute: true });
         }
         return [inputPath];
       } catch {
@@ -172,7 +181,8 @@ export class TranscriptWatcher {
     let offset = this.state.offsets[filePath] ?? 0;
     if (offset === 0 && watch.startAtEnd) {
       try {
-        offset = statSync(filePath).size;
+        const stats = await stat(filePath);
+        offset = stats.size;
       } catch {
         offset = 0;
       }
@@ -186,7 +196,7 @@ export class TranscriptWatcher {
       },
       (newOffset: number) => {
         this.state.offsets[filePath] = newOffset;
-        saveWatchState(this.statePath, this.state);
+        saveWatchState(this.statePath, this.state).catch(() => undefined);
       }
     );
 

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { readFile, writeFile, mkdir, stat } from 'fs/promises';
 import { dirname } from 'path';
 import { logger } from '../../utils/logger.js';
 
@@ -6,12 +6,21 @@ export interface TranscriptWatchState {
   offsets: Record<string, number>;
 }
 
-export function loadWatchState(statePath: string): TranscriptWatchState {
+async function fileExists(path: string): Promise<boolean> {
   try {
-    if (!existsSync(statePath)) {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loadWatchState(statePath: string): Promise<TranscriptWatchState> {
+  try {
+    if (!(await fileExists(statePath))) {
       return { offsets: {} };
     }
-    const raw = readFileSync(statePath, 'utf-8');
+    const raw = await readFile(statePath, 'utf-8');
     const parsed = JSON.parse(raw) as TranscriptWatchState;
     if (!parsed.offsets) return { offsets: {} };
     return parsed;
@@ -24,13 +33,13 @@ export function loadWatchState(statePath: string): TranscriptWatchState {
   }
 }
 
-export function saveWatchState(statePath: string, state: TranscriptWatchState): void {
+export async function saveWatchState(statePath: string, state: TranscriptWatchState): Promise<void> {
   try {
     const dir = dirname(statePath);
-    if (!existsSync(dir)) {
-      mkdirSync(dir, { recursive: true });
+    if (!(await fileExists(dir))) {
+      await mkdir(dir, { recursive: true });
     }
-    writeFileSync(statePath, JSON.stringify(state, null, 2));
+    await writeFile(statePath, JSON.stringify(state, null, 2));
   } catch (error) {
     logger.warn('TRANSCRIPT', 'Failed to save watch state', {
       statePath,
