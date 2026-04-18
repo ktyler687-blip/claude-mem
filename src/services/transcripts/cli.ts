@@ -11,7 +11,7 @@ export async function runTranscriptCommand(subcommand: string | undefined, args:
   switch (subcommand) {
     case 'init': {
       const configPath = getArgValue(args, '--config') ?? DEFAULT_CONFIG_PATH;
-      writeSampleConfig(configPath);
+      await writeSampleConfig(configPath);
       console.log(`Created sample config: ${expandHomePath(configPath)}`);
       return 0;
     }
@@ -19,12 +19,12 @@ export async function runTranscriptCommand(subcommand: string | undefined, args:
       const configPath = getArgValue(args, '--config') ?? DEFAULT_CONFIG_PATH;
       let config;
       try {
-        config = loadTranscriptWatchConfig(configPath);
+        config = await loadTranscriptWatchConfig(configPath);
       } catch (error) {
         if (error instanceof Error && error.message.includes('not found')) {
-          writeSampleConfig(configPath);
+          await writeSampleConfig(configPath);
           console.log(`Created sample config: ${expandHomePath(configPath)}`);
-          config = loadTranscriptWatchConfig(configPath);
+          config = await loadTranscriptWatchConfig(configPath);
         } else {
           throw error;
         }
@@ -45,12 +45,12 @@ export async function runTranscriptCommand(subcommand: string | undefined, args:
     case 'validate': {
       const configPath = getArgValue(args, '--config') ?? DEFAULT_CONFIG_PATH;
       try {
-        loadTranscriptWatchConfig(configPath);
+        await loadTranscriptWatchConfig(configPath);
       } catch (error) {
         if (error instanceof Error && error.message.includes('not found')) {
-          writeSampleConfig(configPath);
+          await writeSampleConfig(configPath);
           console.log(`Created sample config: ${expandHomePath(configPath)}`);
-          loadTranscriptWatchConfig(configPath);
+          await loadTranscriptWatchConfig(configPath);
         } else {
           throw error;
         }
