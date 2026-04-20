@@ -11,7 +11,7 @@
 import path from 'path';
 import { homedir } from 'os';
 import { existsSync, writeFileSync, readFileSync, unlinkSync, mkdirSync, rmSync, statSync, utimesSync } from 'fs';
-import { exec, execSync, spawn } from 'child_process';
+import { exec, execSync, execFile, execFileSync, spawn } from 'child_process';
 import { promisify } from 'util';
 import { logger } from '../../utils/logger.js';
 import { HOOK_TIMEOUTS } from '../../shared/hook-constants.js';
@@ -19,6 +19,7 @@ import { sanitizeEnv } from '../../supervisor/env-sanitizer.js';
 import { getSupervisor, validateWorkerPidFile, type ValidateWorkerPidStatus } from '../../supervisor/index.js';
 
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 // Standard paths for PID file management
 const DATA_DIR = path.join(homedir(), '.claude-mem');
@@ -51,10 +52,10 @@ function isBunExecutablePath(executablePath: string | undefined | null): boolean
 }
 
 function lookupBinaryInPath(binaryName: string, platform: NodeJS.Platform): string | null {
-  const command = platform === 'win32' ? `where ${binaryName}` : `which ${binaryName}`;
+  const command = platform === 'win32' ? 'where' : 'which';
 
   try {
-    const output = execSync(command, {
+    const output = execFileSync(command, [binaryName], {
       stdio: ['ignore', 'pipe', 'ignore'],
       encoding: 'utf-8',
       windowsHide: true
@@ -196,8 +197,12 @@ export async function getChildProcesses(parentPid: number): Promise<number[]> {
   try {
     // Use WQL -Filter to avoid $_ pipeline syntax that breaks in Git Bash (#1062, #1024).
     // Get-CimInstance with server-side filtering is also more efficient than piping through Where-Object.
-    const cmd = `powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter 'ParentProcessId=${parentPid}' | Select-Object -ExpandProperty ProcessId"`;
-    const { stdout } = await execAsync(cmd, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
+    const { stdout } = await execFileAsync('powershell', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      `Get-CimInstance Win32_Process -Filter 'ParentProcessId=${parentPid}' | Select-Object -ExpandProperty ProcessId`
+    ], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
     return stdout
       .split('\n')
       .map(line => line.trim())
@@ -226,7 +231,7 @@ export async function forceKillProcess(pid: number): Promise<void> {
   try {
     if (process.platform === 'win32') {
       // /T kills entire process tree, /F forces termination
-      await execAsync(`taskkill /PID ${pid} /T /F`, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
+      await execFileAsync('taskkill', ['/PID', pid.toString(), '/T', '/F'], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
     } else {
       process.kill(pid, 'SIGKILL');
     }
@@ -324,8 +329,12 @@ export async function cleanupOrphanedProcesses(): Promise<void> {
         .map(p => `CommandLine LIKE '%${p}%'`)
         .join(' OR ');
 
-      const cmd = `powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter '(${wqlPatternConditions}) AND ProcessId != ${currentPid}' | Select-Object ProcessId, CreationDate | ConvertTo-Json"`;
-      const { stdout } = await execAsync(cmd, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
+      const { stdout } = await execFileAsync('powershell', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `Get-CimInstance Win32_Process -Filter '(${wqlPatternConditions}) AND ProcessId != ${currentPid}' | Select-Object ProcessId, CreationDate | ConvertTo-Json`
+      ], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
 
       if (!stdout.trim() || stdout.trim() === 'null') {
         logger.debug('SYSTEM', 'No orphaned claude-mem processes found (Windows)');
@@ -356,6 +365,10 @@ export async function cleanupOrphanedProcesses(): Promise<void> {
     } else {
       // Unix: Use ps with elapsed time for age-based filtering
       const patternRegex = ORPHAN_PROCESS_PATTERNS.join('|');
+
+      // using execAsync here because shell pipeline is necessary,
+      // but patternRegex is safely derived from hardcoded ORPHAN_PROCESS_PATTERNS
+      // no user input is present in the command
       const { stdout } = await execAsync(
         `ps -eo pid,etime,command | grep -E "${patternRegex}" | grep -v grep || true`
       );
@@ -410,7 +423,7 @@ export async function cleanupOrphanedProcesses(): Promise<void> {
         continue;
       }
       try {
-        execSync(`taskkill /PID ${pid} /T /F`, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, stdio: 'ignore', windowsHide: true });
+        execFileSync('taskkill', ['/PID', pid.toString(), '/T', '/F'], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, stdio: 'ignore', windowsHide: true });
       } catch (error) {
         // [ANTI-PATTERN IGNORED]: Cleanup loop - process may have exited, continue to next PID
         logger.debug('SYSTEM', 'Failed to kill process, may have already exited', { pid }, error as Error);
@@ -461,8 +474,12 @@ export async function aggressiveStartupCleanup(): Promise<void> {
         .map(p => `CommandLine LIKE '%${p}%'`)
         .join(' OR ');
 
-      const cmd = `powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter '(${wqlPatternConditions}) AND ProcessId != ${currentPid}' | Select-Object ProcessId, CommandLine, CreationDate | ConvertTo-Json"`;
-      const { stdout } = await execAsync(cmd, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
+      const { stdout } = await execFileAsync('powershell', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `Get-CimInstance Win32_Process -Filter '(${wqlPatternConditions}) AND ProcessId != ${currentPid}' | Select-Object ProcessId, CommandLine, CreationDate | ConvertTo-Json`
+      ], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, windowsHide: true });
 
       if (!stdout.trim() || stdout.trim() === 'null') {
         logger.debug('SYSTEM', 'No orphaned claude-mem processes found (Windows)');
@@ -500,6 +517,8 @@ export async function aggressiveStartupCleanup(): Promise<void> {
     } else {
       // Unix: Use ps with elapsed time
       const patternRegex = allPatterns.join('|');
+
+      // Shell pipeline is necessary here. allPatterns is statically known and safe.
       const { stdout } = await execAsync(
         `ps -eo pid,etime,command | grep -E "${patternRegex}" | grep -v grep || true`
       );
@@ -555,7 +574,7 @@ export async function aggressiveStartupCleanup(): Promise<void> {
     for (const pid of pidsToKill) {
       if (!Number.isInteger(pid) || pid <= 0) continue;
       try {
-        execSync(`taskkill /PID ${pid} /T /F`, { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, stdio: 'ignore', windowsHide: true });
+        execFileSync('taskkill', ['/PID', pid.toString(), '/T', '/F'], { timeout: HOOK_TIMEOUTS.POWERSHELL_COMMAND, stdio: 'ignore', windowsHide: true });
       } catch (error) {
         logger.debug('SYSTEM', 'Failed to kill process, may have already exited', { pid }, error as Error);
       }
@@ -651,7 +670,7 @@ export function spawnDaemon(
     const encodedCommand = Buffer.from(psScript, 'utf16le').toString('base64');
 
     try {
-      execSync(`powershell -NoProfile -EncodedCommand ${encodedCommand}`, {
+      execFileSync('powershell', ['-NoProfile', '-EncodedCommand', encodedCommand], {
         stdio: 'ignore',
         windowsHide: true,
         env
