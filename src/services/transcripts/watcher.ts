@@ -82,14 +82,15 @@ class FileTailer {
 export class TranscriptWatcher {
   private processor = new TranscriptEventProcessor();
   private tailers = new Map<string, FileTailer>();
-  private state: TranscriptWatchState;
+  private state!: TranscriptWatchState;
   private rescanTimers: Array<NodeJS.Timeout> = [];
 
   constructor(private config: TranscriptWatchConfig, private statePath: string) {
-    this.state = loadWatchState(statePath);
+    // state initialization is moved to start()
   }
 
   async start(): Promise<void> {
+    this.state = await loadWatchState(this.statePath);
     for (const watch of this.config.watches) {
       await this.setupWatch(watch);
     }
