@@ -1,0 +1,3 @@
+## 2025-04-21 - Asynchronous File Initialization in Node
+**Learning:** Changing synchronous `readFileSync` to asynchronous `readFile` in file initialization is highly beneficial for the event loop, especially for processes like `watcher.ts`. However, you must carefully handle class constructors. You cannot make a constructor `async`, so the file read operation must be pushed into a `start()` method, requiring consumers to `await` it.
+**Action:** When converting sync reads to async reads inside a class constructor, move the logic to `start()` or `init()` and update all instantiation locations to `await instance.start()`.
