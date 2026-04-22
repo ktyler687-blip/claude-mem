@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { existsSync, writeFileSync, mkdirSync } from 'fs';
+import { readFile } from 'fs/promises';
 import { dirname } from 'path';
 import { logger } from '../../utils/logger.js';
 
@@ -6,16 +7,17 @@ export interface TranscriptWatchState {
   offsets: Record<string, number>;
 }
 
-export function loadWatchState(statePath: string): TranscriptWatchState {
+// Optimization: Make state loading asynchronous to prevent blocking the event loop on startup
+export async function loadWatchState(statePath: string): Promise<TranscriptWatchState> {
   try {
-    if (!existsSync(statePath)) {
-      return { offsets: {} };
-    }
-    const raw = readFileSync(statePath, 'utf-8');
+    const raw = await readFile(statePath, 'utf-8');
     const parsed = JSON.parse(raw) as TranscriptWatchState;
     if (!parsed.offsets) return { offsets: {} };
     return parsed;
-  } catch (error) {
+  } catch (error: any) {
+    if (error.code === 'ENOENT') {
+      return { offsets: {} };
+    }
     logger.warn('TRANSCRIPT', 'Failed to load watch state, starting fresh', {
       statePath,
       error: error instanceof Error ? error.message : String(error)

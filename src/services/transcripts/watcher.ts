@@ -86,10 +86,12 @@ export class TranscriptWatcher {
   private rescanTimers: Array<NodeJS.Timeout> = [];
 
   constructor(private config: TranscriptWatchConfig, private statePath: string) {
-    this.state = loadWatchState(statePath);
+    // Optimization: Defer state loading to start() to avoid synchronous I/O in constructor
+    this.state = { offsets: {} };
   }
 
   async start(): Promise<void> {
+    this.state = await loadWatchState(this.statePath);
     for (const watch of this.config.watches) {
       await this.setupWatch(watch);
     }
