@@ -1,0 +1,3 @@
+## 2024-04-24 - [Array Intersection Optimization for Semantic Search]
+**Learning:** During semantic search operations, the system intersects metadata query results with vector search results. Deduplicating these results using `!rankedIds.includes(chromaId)` while preserving the semantic ranking order leads to an O(n^2) bottleneck, which is particularly severe when dealing with large datasets or high match limits.
+**Action:** Use a dedicated `Set` (`seenIds`) to track duplicate IDs in O(1) time alongside the ranking array. This maintains order while drastically improving large-scale array intersections.
