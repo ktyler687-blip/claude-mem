@@ -701,9 +701,13 @@ export class SearchManager {
             const chromaResults = await this.queryChroma('decision', Math.min(ids.length, 100));
 
             const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+            const idsSet = new Set(ids);
+            const seenRankedIds = new Set<number>();
             for (const chromaId of chromaResults.ids) {
-              if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+              if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
                 rankedIds.push(chromaId);
+                seenRankedIds.add(chromaId);
               }
             }
 
@@ -770,9 +774,13 @@ export class SearchManager {
           const chromaResults = await this.queryChroma('what changed', Math.min(idsArray.length, 100));
 
           const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+          const idsSet = new Set(idsArray);
+          const seenRankedIds = new Set<number>();
           for (const chromaId of chromaResults.ids) {
-            if (idsArray.includes(chromaId) && !rankedIds.includes(chromaId)) {
+            if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
               rankedIds.push(chromaId);
+              seenRankedIds.add(chromaId);
             }
           }
 
@@ -844,9 +852,13 @@ export class SearchManager {
         const chromaResults = await this.queryChroma('how it works architecture', Math.min(ids.length, 100));
 
         const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+        const idsSet = new Set(ids);
+        const seenRankedIds = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
             rankedIds.push(chromaId);
+            seenRankedIds.add(chromaId);
           }
         }
 
@@ -1077,9 +1089,13 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+        const idsSet = new Set(ids);
+        const seenRankedIds = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
             rankedIds.push(chromaId);
+            seenRankedIds.add(chromaId);
           }
         }
 
@@ -1152,9 +1168,13 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+        const idsSet = new Set(ids);
+        const seenRankedIds = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
             rankedIds.push(chromaId);
+            seenRankedIds.add(chromaId);
           }
         }
 
@@ -1268,9 +1288,13 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+            // Using Sets for O(1) lookups to improve performance of array intersection
+        const idsSet = new Set(ids);
+        const seenRankedIds = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenRankedIds.has(chromaId)) {
             rankedIds.push(chromaId);
+            seenRankedIds.add(chromaId);
           }
         }
 
