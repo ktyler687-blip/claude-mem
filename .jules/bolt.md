@@ -1,0 +1,3 @@
+## 2024-05-18 - Efficient Array Intersection
+**Learning:** In TypeScript, the `Array.includes()` method is O(N). When intersecting a large array of IDs with another large array inside a loop, it results in O(N*M) time complexity. This is particularly problematic in SearchManager and HybridSearchStrategy where metadata IDs are intersected with Chroma semantic rankings, which are key code paths.
+**Action:** Always optimize array intersections inside loops by converting the lookup array into a `Set` (O(1) lookup), creating an O(N) solution overall. Also use a Set to keep track of seen IDs instead of `Array.includes` for deduplication.
