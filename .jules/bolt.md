@@ -1,0 +1,3 @@
+## 2025-04-27 - O(1) Set Lookups for Array Intersections
+**Learning:** Found multiple instances of O(N*M) array intersections (`ids.includes(id) && !rankedIds.includes(id)`) inside loops where Chroma results were being filtered against SQLite metadata IDs. Using `Array.includes` inside a loop over another array creates a significant bottleneck as data scales.
+**Action:** When filtering or intersecting arrays, always convert the lookup array to a `Set` (O(1) lookup) and use a separate `seen` `Set` to handle deduplication. This reduces complexity from O(N*M) to O(N) while maintaining the order of the source array.
