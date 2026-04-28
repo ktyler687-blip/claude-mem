@@ -258,10 +258,12 @@ export class HybridSearchStrategy extends BaseSearchStrategy implements SearchSt
   private intersectWithRanking(metadataIds: number[], chromaIds: number[]): number[] {
     const metadataSet = new Set(metadataIds);
     const rankedIds: number[] = [];
+    const rankedSet = new Set<number>();
 
     for (const chromaId of chromaIds) {
-      if (metadataSet.has(chromaId) && !rankedIds.includes(chromaId)) {
+      if (metadataSet.has(chromaId) && !rankedSet.has(chromaId)) {
         rankedIds.push(chromaId);
+        rankedSet.add(chromaId);
       }
     }
 
