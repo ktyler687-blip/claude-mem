@@ -256,11 +256,14 @@ export class HybridSearchStrategy extends BaseSearchStrategy implements SearchSt
    * Intersect metadata IDs with Chroma IDs, preserving Chroma's rank order
    */
   private intersectWithRanking(metadataIds: number[], chromaIds: number[]): number[] {
+    // ⚡ Bolt Optimization: Use Set for O(1) membership lookup instead of Array.includes(O(n))
     const metadataSet = new Set(metadataIds);
+    const seen = new Set<number>();
     const rankedIds: number[] = [];
 
     for (const chromaId of chromaIds) {
-      if (metadataSet.has(chromaId) && !rankedIds.includes(chromaId)) {
+      if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+        seen.add(chromaId);
         rankedIds.push(chromaId);
       }
     }

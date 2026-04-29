@@ -700,9 +700,13 @@ export class SearchManager {
             const ids = metadataResults.map(obs => obs.id);
             const chromaResults = await this.queryChroma('decision', Math.min(ids.length, 100));
 
+            // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+            const idsSet = new Set(ids);
+            const seen = new Set<number>();
             const rankedIds: number[] = [];
             for (const chromaId of chromaResults.ids) {
-              if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+              if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+                seen.add(chromaId);
                 rankedIds.push(chromaId);
               }
             }
@@ -769,9 +773,13 @@ export class SearchManager {
           const idsArray = Array.from(allIds);
           const chromaResults = await this.queryChroma('what changed', Math.min(idsArray.length, 100));
 
+          // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+          const idsSet = new Set(idsArray);
+          const seen = new Set<number>();
           const rankedIds: number[] = [];
           for (const chromaId of chromaResults.ids) {
-            if (idsArray.includes(chromaId) && !rankedIds.includes(chromaId)) {
+            if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+              seen.add(chromaId);
               rankedIds.push(chromaId);
             }
           }
@@ -843,9 +851,13 @@ export class SearchManager {
         const ids = metadataResults.map(obs => obs.id);
         const chromaResults = await this.queryChroma('how it works architecture', Math.min(ids.length, 100));
 
+        // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+        const idsSet = new Set(ids);
+        const seen = new Set<number>();
         const rankedIds: number[] = [];
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1076,9 +1088,13 @@ export class SearchManager {
         const chromaResults = await this.queryChroma(concept, Math.min(ids.length, 100));
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
+        // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+        const idsSet = new Set(ids);
+        const seen = new Set<number>();
         const rankedIds: number[] = [];
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1151,9 +1167,13 @@ export class SearchManager {
         const chromaResults = await this.queryChroma(filePath, Math.min(ids.length, 100));
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
+        // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+        const idsSet = new Set(ids);
+        const seen = new Set<number>();
         const rankedIds: number[] = [];
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1267,9 +1287,13 @@ export class SearchManager {
         const chromaResults = await this.queryChroma(typeStr, Math.min(ids.length, 100));
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
+        // ⚡ Bolt Optimization: O(1) Set lookups instead of O(N) Array.includes
+        const idsSet = new Set(ids);
+        const seen = new Set<number>();
         const rankedIds: number[] = [];
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
