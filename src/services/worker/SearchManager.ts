@@ -701,8 +701,12 @@ export class SearchManager {
             const chromaResults = await this.queryChroma('decision', Math.min(ids.length, 100));
 
             const rankedIds: number[] = [];
+            const idsSet = new Set(ids);
+            const seenIds = new Set<number>();
+
             for (const chromaId of chromaResults.ids) {
-              if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+              if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+                seenIds.add(chromaId);
                 rankedIds.push(chromaId);
               }
             }
@@ -770,8 +774,12 @@ export class SearchManager {
           const chromaResults = await this.queryChroma('what changed', Math.min(idsArray.length, 100));
 
           const rankedIds: number[] = [];
+          const idsSet = new Set(idsArray);
+          const seenIds = new Set<number>();
+
           for (const chromaId of chromaResults.ids) {
-            if (idsArray.includes(chromaId) && !rankedIds.includes(chromaId)) {
+            if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+              seenIds.add(chromaId);
               rankedIds.push(chromaId);
             }
           }
@@ -844,8 +852,12 @@ export class SearchManager {
         const chromaResults = await this.queryChroma('how it works architecture', Math.min(ids.length, 100));
 
         const rankedIds: number[] = [];
+        const idsSet = new Set(ids);
+        const seenIds = new Set<number>();
+
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+            seenIds.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1077,8 +1089,12 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const idsSet = new Set(ids);
+        const seenIds = new Set<number>();
+
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+            seenIds.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1152,8 +1168,12 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const idsSet = new Set(ids);
+        const seenIds = new Set<number>();
+
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+            seenIds.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1268,8 +1288,12 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const idsSet = new Set(ids);
+        const seenIds = new Set<number>();
+
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (idsSet.has(chromaId) && !seenIds.has(chromaId)) {
+            seenIds.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
