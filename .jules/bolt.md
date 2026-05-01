@@ -1,0 +1,3 @@
+## 2025-05-01 - Avoid synchronous I/O in file watcher configurations
+**Learning:** The transcript service (`src/services/transcripts/`) manages file watching and event processing. Initial implementations used synchronous `readFileSync` and `existsSync` during state/config loading, which can cause significant event loop blocking in Node.js when processing many file events.
+**Action:** When working with file watcher state or initial configurations, always use asynchronous `fs/promises` (`readFile`, `access`) for loading configurations to prevent blocking the event loop. However, retain synchronous writes (e.g., `writeFileSync`) for updating file offsets/state rapidly to prevent concurrent write corruption.

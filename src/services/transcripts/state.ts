@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { existsSync, writeFileSync, mkdirSync } from 'fs';
+import { readFile, access } from 'fs/promises';
 import { dirname } from 'path';
 import { logger } from '../../utils/logger.js';
 
@@ -6,12 +7,16 @@ export interface TranscriptWatchState {
   offsets: Record<string, number>;
 }
 
-export function loadWatchState(statePath: string): TranscriptWatchState {
+export async function loadWatchState(statePath: string): Promise<TranscriptWatchState> {
   try {
-    if (!existsSync(statePath)) {
+    try {
+      // ⚡ Bolt Optimization: Switched from existsSync to access to prevent event loop blocking
+      await access(statePath);
+    } catch {
       return { offsets: {} };
     }
-    const raw = readFileSync(statePath, 'utf-8');
+    // ⚡ Bolt Optimization: Switched from readFileSync to readFile to prevent event loop blocking
+    const raw = await readFile(statePath, 'utf-8');
     const parsed = JSON.parse(raw) as TranscriptWatchState;
     if (!parsed.offsets) return { offsets: {} };
     return parsed;

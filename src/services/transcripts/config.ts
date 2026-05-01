@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { existsSync, writeFileSync, mkdirSync } from 'fs';
+import { readFile, access } from 'fs/promises';
 import { homedir } from 'os';
 import { join, dirname } from 'path';
 import type { TranscriptSchema, TranscriptWatchConfig } from './types.js';
@@ -111,12 +112,16 @@ export function expandHomePath(inputPath: string): string {
   return inputPath;
 }
 
-export function loadTranscriptWatchConfig(path = DEFAULT_CONFIG_PATH): TranscriptWatchConfig {
+export async function loadTranscriptWatchConfig(path = DEFAULT_CONFIG_PATH): Promise<TranscriptWatchConfig> {
   const resolvedPath = expandHomePath(path);
-  if (!existsSync(resolvedPath)) {
+  try {
+    // ⚡ Bolt Optimization: Switched from existsSync to access to prevent event loop blocking
+    await access(resolvedPath);
+  } catch {
     throw new Error(`Transcript watch config not found: ${resolvedPath}`);
   }
-  const raw = readFileSync(resolvedPath, 'utf-8');
+  // ⚡ Bolt Optimization: Switched from readFileSync to readFile to prevent event loop blocking
+  const raw = await readFile(resolvedPath, 'utf-8');
   const parsed = JSON.parse(raw) as TranscriptWatchConfig;
   if (!parsed.version || !parsed.watches) {
     throw new Error(`Invalid transcript watch config: ${resolvedPath}`);
