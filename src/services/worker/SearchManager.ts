@@ -701,11 +701,14 @@ export class SearchManager {
             const chromaResults = await this.queryChroma('decision', Math.min(ids.length, 100));
 
             const rankedIds: number[] = [];
-            for (const chromaId of chromaResults.ids) {
-              if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
-                rankedIds.push(chromaId);
-              }
-            }
+        const metadataSet = new Set(ids);
+        const seen = new Set<number>();
+        for (const chromaId of chromaResults.ids) {
+          if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
+            rankedIds.push(chromaId);
+          }
+        }
 
             if (rankedIds.length > 0) {
               results = this.sessionStore.getObservationsByIds(rankedIds, { limit: filters.limit || 20 });
@@ -770,8 +773,11 @@ export class SearchManager {
           const chromaResults = await this.queryChroma('what changed', Math.min(idsArray.length, 100));
 
           const rankedIds: number[] = [];
+          const metadataSet = new Set(idsArray);
+          const seen = new Set<number>();
           for (const chromaId of chromaResults.ids) {
-            if (idsArray.includes(chromaId) && !rankedIds.includes(chromaId)) {
+            if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+              seen.add(chromaId);
               rankedIds.push(chromaId);
             }
           }
@@ -844,8 +850,11 @@ export class SearchManager {
         const chromaResults = await this.queryChroma('how it works architecture', Math.min(ids.length, 100));
 
         const rankedIds: number[] = [];
+        const metadataSet = new Set(ids);
+        const seen = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1077,8 +1086,11 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const metadataSet = new Set(ids);
+        const seen = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1152,8 +1164,11 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const metadataSet = new Set(ids);
+        const seen = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
@@ -1268,8 +1283,11 @@ export class SearchManager {
 
         // Intersect: Keep only IDs that passed metadata filter, in semantic rank order
         const rankedIds: number[] = [];
+        const metadataSet = new Set(ids);
+        const seen = new Set<number>();
         for (const chromaId of chromaResults.ids) {
-          if (ids.includes(chromaId) && !rankedIds.includes(chromaId)) {
+          if (metadataSet.has(chromaId) && !seen.has(chromaId)) {
+            seen.add(chromaId);
             rankedIds.push(chromaId);
           }
         }
