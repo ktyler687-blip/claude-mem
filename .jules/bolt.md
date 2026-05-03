@@ -1,0 +1,3 @@
+## 2025-05-03 - [Memoization in React Viewer]
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` may recreate object references (like observations) on every render (e.g. in a `useMemo` block that returns newly mapped objects). This means `React.memo` on child components like `ObservationCard` might not prevent re-renders if the prop references keep changing.
+**Action:** When optimizing child components, instead of (or in addition to) `React.memo`, look for expensive internal operations (like `JSON.parse` or array mapping) and memoize those directly using `useMemo` with primitive property dependencies (e.g., `observation.facts`) to bypass reference inequality issues.
