@@ -1,0 +1,3 @@
+## 2026-05-04 - Component Internal State Updates Re-Parse Static JSON
+**Learning:** In the React viewer's `ObservationCard.tsx`, component-level local state (toggles for "show facts" and "show narrative") triggered full re-renders. Since the component received raw JSON strings via props, it was redundantly calling `JSON.parse` on multiple large string fields on every toggle.
+**Action:** When a React component has internal state updates and accepts JSON strings via props, use `useMemo` to wrap the `JSON.parse` operations using the primitive string properties as dependencies. This prevents unnecessary and expensive re-parsing when the component's internal UI state changes.
