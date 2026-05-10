@@ -1,0 +1,3 @@
+## 2024-05-24 - React useMemo on Recreated Objects
+**Learning:** In the React viewer, parent components like `Feed` often recreate item object references (e.g., `observations`) on every render using array methods like `map(o => ({ ...o }))`. This defeats `React.memo` on child components like `ObservationCard` if the entire object is passed as a prop, causing expensive internal operations like `JSON.parse` to re-run frequently.
+**Action:** To optimize child components in this pattern, prefer memoizing expensive internal operations using `useMemo` with primitive property dependencies (e.g., `observation.facts`) rather than relying on `React.memo` on the entire component.
