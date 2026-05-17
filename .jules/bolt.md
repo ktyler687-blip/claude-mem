@@ -1,0 +1,3 @@
+## 2024-05-17 - React Component Re-render Bottleneck
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` may recreate item object references (e.g., `observation` props) on every render, causing expensive operations like `JSON.parse` inside child components (`ObservationCard`) to run repeatedly even when the underlying data is identical.
+**Action:** When working on React child components that receive object props from lists, prefer memoizing expensive internal computations (like `JSON.parse`) using `useMemo` with primitive property dependencies (e.g. `[observation.facts]`) instead of memoizing the entire component, to prevent unnecessary re-execution during parent re-renders.
