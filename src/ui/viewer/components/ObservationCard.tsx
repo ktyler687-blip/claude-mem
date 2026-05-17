@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Observation } from '../types';
 import { formatDate } from '../utils/formatters';
 
@@ -36,10 +36,24 @@ export function ObservationCard({ observation }: ObservationCardProps) {
   const date = formatDate(observation.created_at_epoch);
 
   // Parse JSON fields
-  const facts = observation.facts ? JSON.parse(observation.facts) : [];
-  const concepts = observation.concepts ? JSON.parse(observation.concepts) : [];
-  const filesRead = observation.files_read ? JSON.parse(observation.files_read).map(stripProjectRoot) : [];
-  const filesModified = observation.files_modified ? JSON.parse(observation.files_modified).map(stripProjectRoot) : [];
+  // Performance optimization: Memoize JSON.parse operations using primitive string properties.
+  // This prevents expensive reparsing when the parent component recreates the observation object references
+  // on every render but the actual underlying data hasn't changed.
+  const facts = useMemo(() =>
+    observation.facts ? JSON.parse(observation.facts) : [],
+  [observation.facts]);
+
+  const concepts = useMemo(() =>
+    observation.concepts ? JSON.parse(observation.concepts) : [],
+  [observation.concepts]);
+
+  const filesRead = useMemo(() =>
+    observation.files_read ? JSON.parse(observation.files_read).map(stripProjectRoot) : [],
+  [observation.files_read]);
+
+  const filesModified = useMemo(() =>
+    observation.files_modified ? JSON.parse(observation.files_modified).map(stripProjectRoot) : [],
+  [observation.files_modified]);
 
   // Show facts toggle if there are facts, concepts, or files
   const hasFactsContent = facts.length > 0 || concepts.length > 0 || filesRead.length > 0 || filesModified.length > 0;
