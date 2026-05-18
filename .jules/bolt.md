@@ -1,0 +1,3 @@
+## 2024-05-18 - React Parent Props Recreation
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` often recreate item object references (e.g., `observation` objects) on every render. This completely breaks standard component-level `React.memo` unless custom equality functions are used, and causes inner synchronous work (like `JSON.parse`) to run constantly.
+**Action:** When optimizing viewer child components, avoid trying to `React.memo` the entire component if it receives complex objects from `Feed`. Instead, memoize the expensive internal operations (`useMemo`) using the object's primitive string properties as dependencies.
