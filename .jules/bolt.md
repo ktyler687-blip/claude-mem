@@ -1,0 +1,3 @@
+## 2025-05-19 - React Object Reference Recreation Pattern
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` frequently recreate item object references (e.g., observations) on every render (due to spread operators like `{ ...o, itemType: 'observation' }`). This renders standard `React.memo()` on the entire child component ineffective.
+**Action:** When optimizing child components (like `ObservationCard`), memoize expensive internal operations (like `JSON.parse()`) using `useMemo` bound to primitive property dependencies (like string fields) rather than trying to memoize the entire component.
