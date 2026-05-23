@@ -1,0 +1,3 @@
+## 2024-05-23 - Memoize JSON parsing in React components
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` often recreate item object references (e.g., observations) on every render. Child components parsing JSON fields from these objects via `JSON.parse` will repeat this expensive operation unnecessarily on local state changes (e.g. toggling UI elements) or parent re-renders.
+**Action:** Use `useMemo` for expensive parsing operations (like `JSON.parse`) in child components, depending on primitive properties (like stringified JSON) rather than `React.memo`ing the entire component.
