@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimizing Re-renders in React UI Components
+**Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` often recreate item object references (e.g., observations) on every render. Because of this, using `React.memo` on child components like `ObservationCard` is less effective or can lead to unexpected behavior if props are recreated by the parent.
+**Action:** Instead of relying on `React.memo` for the whole component, optimize expensive internal operations (like `JSON.parse` for stringified array fields) using `useMemo`. Ensure that the dependencies for `useMemo` are primitive properties (e.g., `observation.facts`, `observation.concepts`) rather than the object reference itself (`observation`).
