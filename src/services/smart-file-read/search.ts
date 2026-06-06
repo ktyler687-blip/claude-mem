@@ -129,21 +129,37 @@ export async function searchCodebase(
 
   // Phase 1: Collect files
   const filesToParse: Array<{ absolutePath: string; relativePath: string; content: string }> = [];
+  const filePathsToRead: string[] = [];
 
   for await (const filePath of walkDir(rootDir, rootDir)) {
     if (options.filePattern) {
       const relPath = relative(rootDir, filePath);
       if (!relPath.toLowerCase().includes(options.filePattern.toLowerCase())) continue;
     }
+    filePathsToRead.push(filePath);
+  }
 
-    const content = await safeReadFile(filePath);
-    if (!content) continue;
+  // Read files concurrently with a limit to avoid EMFILE
+  const CONCURRENCY_LIMIT = 40;
+  for (let i = 0; i < filePathsToRead.length; i += CONCURRENCY_LIMIT) {
+    const batch = filePathsToRead.slice(i, i + CONCURRENCY_LIMIT);
+    const batchResults = await Promise.all(
+      batch.map(async (filePath) => {
+        const content = await safeReadFile(filePath);
+        if (!content) return null;
+        return {
+          absolutePath: filePath,
+          relativePath: relative(rootDir, filePath),
+          content,
+        };
+      })
+    );
 
-    filesToParse.push({
-      absolutePath: filePath,
-      relativePath: relative(rootDir, filePath),
-      content,
-    });
+    for (const result of batchResults) {
+      if (result) {
+        filesToParse.push(result);
+      }
+    }
   }
 
   // Phase 2: Batch parse (one CLI call per language)
