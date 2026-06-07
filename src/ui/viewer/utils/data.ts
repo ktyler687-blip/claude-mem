@@ -17,9 +17,25 @@ export function mergeAndDeduplicateByProject<T extends { id: number; project?: s
 ): T[] {
   // Deduplicate by ID
   const seen = new Set<number>();
-  return [...liveItems, ...paginatedItems].filter(item => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
+  const result: T[] = [];
+
+  // Use direct loops and push instead of [...live, ...paginated].filter()
+  // This avoids allocating multiple intermediate arrays
+  for (let i = 0; i < liveItems.length; i++) {
+    const item = liveItems[i];
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      result.push(item);
+    }
+  }
+
+  for (let i = 0; i < paginatedItems.length; i++) {
+    const item = paginatedItems[i];
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      result.push(item);
+    }
+  }
+
+  return result;
 }
