@@ -37,10 +37,17 @@ export class PaginationHelper {
   }
 
   /**
-   * Strip project path from JSON array of file paths
+   * Strip project path from JSON array of file paths.
+   * Optimizes performance with a fast path bailout using .includes()
+   * to bypass expensive JSON.parse/stringify operations when the string
+   * doesn't contain the project path.
    */
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
+
+    const marker = `/${projectName}/`;
+    // Quick bailout if marker doesn't exist to avoid expensive JSON ops
+    if (!filePathsStr.includes(marker)) return filePathsStr;
 
     try {
       // Parse JSON array
