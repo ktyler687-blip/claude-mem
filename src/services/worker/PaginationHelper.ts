@@ -42,6 +42,11 @@ export class PaginationHelper {
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
 
+    // Fast-path bailout: avoid expensive JSON parse/stringify if the project path isn't present
+    if (!filePathsStr.includes(`/${projectName}/`)) {
+      return filePathsStr;
+    }
+
     try {
       // Parse JSON array
       const paths = JSON.parse(filePathsStr) as string[];
