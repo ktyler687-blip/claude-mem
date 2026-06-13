@@ -42,6 +42,13 @@ export class PaginationHelper {
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
 
+    // Performance Optimization: Fast-path bailout
+    // Avoids expensive JSON.parse, array mapping, and JSON.stringify if no project path is present.
+    // Impact: Avoids redundant parsing for pre-sanitized or non-matching paths.
+    if (!filePathsStr.includes(projectName)) {
+      return filePathsStr;
+    }
+
     try {
       // Parse JSON array
       const paths = JSON.parse(filePathsStr) as string[];

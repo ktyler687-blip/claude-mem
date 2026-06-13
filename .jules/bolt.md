@@ -2,3 +2,6 @@
 
 **Learning:** In the React viewer (`src/ui/viewer/`), parent components like `Feed` often recreate item object references (like observations) on every render due to sorting/mapping. Attempting to optimize child components (`ObservationCard`) with `React.memo` is ineffective because the prop reference changes every time.
 **Action:** Prefer memoizing the internal, expensive operations (such as `JSON.parse` on large strings) using `useMemo` with primitive string properties (e.g., `observation.facts`) as dependencies, rather than trying to memoize the entire component.
+## 2026-06-13 - PaginationHelper Fast-Path Bailout Logic
+**Learning:** When adding a fast-path string inclusion check to bypass expensive parsing logic (like JSON.parse), ensuring the condition is sufficiently generalized is key. Filtering specifically with slashes (e.g. `/${projectName}/`) creates false negatives if paths are formatted differently (e.g., Windows backslashes, beginning of strings, or without trailing slashes). This broke path stripping for valid paths in `PaginationHelper.stripProjectPaths`.
+**Action:** Use a broad inclusion check (`!filePathsStr.includes(projectName)`) to safely skip strings that definitively lack the target, accepting that false positives (which merely fall back to the safe, slower parsing route) are acceptable while false negatives break the functionality.
