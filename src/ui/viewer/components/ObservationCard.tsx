@@ -6,6 +6,16 @@ interface ObservationCardProps {
   observation: Observation;
 }
 
+// Helper for fast JSON array parsing to avoid exceptions and overhead for empty values
+function safeParseArrayFast(str: string | null): any[] {
+  if (!str || str.length <= 2) return [];
+  try {
+    return JSON.parse(str);
+  } catch (e) {
+    return [];
+  }
+}
+
 // Helper to strip project root from file paths
 function stripProjectRoot(filePath: string): string {
   // Try to extract relative path by finding common project markers
@@ -36,21 +46,10 @@ export function ObservationCard({ observation }: ObservationCardProps) {
   const date = formatDate(observation.created_at_epoch);
 
   // Memoize JSON parsing to prevent expensive operations on every render when Feed recreates object references
-  const facts = useMemo(() =>
-    observation.facts ? JSON.parse(observation.facts) : []
-  , [observation.facts]);
-
-  const concepts = useMemo(() =>
-    observation.concepts ? JSON.parse(observation.concepts) : []
-  , [observation.concepts]);
-
-  const filesRead = useMemo(() =>
-    observation.files_read ? JSON.parse(observation.files_read).map(stripProjectRoot) : []
-  , [observation.files_read]);
-
-  const filesModified = useMemo(() =>
-    observation.files_modified ? JSON.parse(observation.files_modified).map(stripProjectRoot) : []
-  , [observation.files_modified]);
+  const facts = useMemo(() => safeParseArrayFast(observation.facts), [observation.facts]);
+  const concepts = useMemo(() => safeParseArrayFast(observation.concepts), [observation.concepts]);
+  const filesRead = useMemo(() => safeParseArrayFast(observation.files_read).map(stripProjectRoot), [observation.files_read]);
+  const filesModified = useMemo(() => safeParseArrayFast(observation.files_modified).map(stripProjectRoot), [observation.files_modified]);
 
   // Show facts toggle if there are facts, concepts, or files
   const hasFactsContent = facts.length > 0 || concepts.length > 0 || filesRead.length > 0 || filesModified.length > 0;
