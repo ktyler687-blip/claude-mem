@@ -40,7 +40,7 @@ export class PaginationHelper {
    * Strip project path from JSON array of file paths
    */
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
-    if (!filePathsStr) return filePathsStr;
+    if (!filePathsStr || filePathsStr.length <= 2 || !filePathsStr.includes(projectName)) return filePathsStr;
 
     try {
       // Parse JSON array
