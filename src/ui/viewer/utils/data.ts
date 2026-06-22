@@ -15,6 +15,15 @@ export function mergeAndDeduplicateByProject<T extends { id: number; project?: s
   liveItems: T[],
   paginatedItems: T[]
 ): T[] {
+  // Fast path: avoid Set allocation and filtering if either array is empty.
+  // We must return a new array to maintain React state immutability.
+  if (liveItems.length === 0) {
+    return [...paginatedItems];
+  }
+  if (paginatedItems.length === 0) {
+    return [...liveItems];
+  }
+
   // Deduplicate by ID
   const seen = new Set<number>();
   return [...liveItems, ...paginatedItems].filter(item => {
