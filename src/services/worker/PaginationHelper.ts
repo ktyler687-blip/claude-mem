@@ -42,12 +42,28 @@ export class PaginationHelper {
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
 
+    // Fast-path bailout: if the string doesn't even contain the project name,
+    // it definitely won't match `/${projectName}/` in `stripProjectPath`.
+    if (!filePathsStr.includes(projectName)) return filePathsStr;
+
     try {
       // Parse JSON array
       const paths = JSON.parse(filePathsStr) as string[];
+      let changed = false;
 
       // Strip project path from each file
-      const strippedPaths = paths.map(p => this.stripProjectPath(p, projectName));
+      const strippedPaths = paths.map(p => {
+        const stripped = this.stripProjectPath(p, projectName);
+        if (stripped !== p) {
+          changed = true;
+        }
+        return stripped;
+      });
+
+      // Avoid unnecessary serialization allocation if no paths were actually altered
+      if (!changed) {
+        return filePathsStr;
+      }
 
       // Return as JSON string
       return JSON.stringify(strippedPaths);
