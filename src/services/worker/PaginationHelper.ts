@@ -41,13 +41,24 @@ export class PaginationHelper {
    */
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
+    if (!filePathsStr.includes(projectName)) return filePathsStr;
 
     try {
       // Parse JSON array
       const paths = JSON.parse(filePathsStr) as string[];
 
-      // Strip project path from each file
-      const strippedPaths = paths.map(p => this.stripProjectPath(p, projectName));
+      let changed = false;
+      const strippedPaths = paths.map(p => {
+        const stripped = this.stripProjectPath(p, projectName);
+        if (stripped !== p) {
+          changed = true;
+        }
+        return stripped;
+      });
+
+      if (!changed) {
+        return filePathsStr;
+      }
 
       // Return as JSON string
       return JSON.stringify(strippedPaths);
