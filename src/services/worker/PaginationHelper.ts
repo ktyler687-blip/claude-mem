@@ -42,12 +42,27 @@ export class PaginationHelper {
   private stripProjectPaths(filePathsStr: string | null, projectName: string): string | null {
     if (!filePathsStr) return filePathsStr;
 
+    // ⚡ Bolt Optimization: Fast-path bailout
+    // Skips expensive JSON.parse entirely if the string doesn't contain the project name.
+    // Impact: Avoids unnecessary allocation and parsing for unmodified paths (frequent case).
+    if (!filePathsStr.includes(projectName)) return filePathsStr;
+
     try {
       // Parse JSON array
       const paths = JSON.parse(filePathsStr) as string[];
 
+      // ⚡ Bolt Optimization: Dirty tracking
+      // Tracks if any paths actually changed to avoid unnecessary JSON.stringify allocations.
+      let changed = false;
+
       // Strip project path from each file
-      const strippedPaths = paths.map(p => this.stripProjectPath(p, projectName));
+      const strippedPaths = paths.map(p => {
+        const stripped = this.stripProjectPath(p, projectName);
+        if (stripped !== p) changed = true;
+        return stripped;
+      });
+
+      if (!changed) return filePathsStr;
 
       // Return as JSON string
       return JSON.stringify(strippedPaths);
